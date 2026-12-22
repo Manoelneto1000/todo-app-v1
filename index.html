@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de tarefas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", sans-serif;
+      color: #17251f;
+      background: #f4f7f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --verde: #26735a;
+      --verde-escuro: #1e5e49;
+      --texto-suave: #718078;
+      --borda: #e5ebe5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 5%, rgba(169, 211, 184, .3), transparent 34rem),
+        #f4f7f2;
+    }
+
+    header {
+      padding: 26px max(24px, calc((100% - 760px) / 2));
+      border-bottom: 1px solid rgba(216, 226, 218, .8);
+      background: rgba(255, 255, 255, .68);
+    }
+
+    header h1 {
+      margin: 0;
+      color: var(--verde);
+      font: 800 1.08rem/1.3 "Manrope", sans-serif;
+      letter-spacing: -.035em;
+    }
+
+    main {
+      width: min(100% - 32px, 620px);
+      margin: clamp(48px, 10vh, 100px) auto 80px;
+    }
+
+    section {
+      padding: clamp(24px, 5vw, 42px);
+      border: 1px solid rgba(223, 231, 224, .9);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 22px 60px rgba(39, 69, 51, .08), 0 2px 8px rgba(39, 69, 51, .03);
+    }
+
+    h2 {
+      margin: 0 0 28px;
+      font: 800 clamp(1.65rem, 4vw, 2.1rem)/1.15 "Manrope", sans-serif;
+      letter-spacing: -.06em;
+    }
+
+    form { display: grid; gap: 10px; }
+
+    label {
+      color: #4d5e54;
+      font-size: .86rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      border: 1px solid #dce5de;
+      border-radius: 12px;
+      outline: none;
+      background: #fbfcfb;
+      color: #17251f;
+      font: inherit;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    input::placeholder { color: #a0aaa3; }
+    input:focus { border-color: #65a487; background: #fff; box-shadow: 0 0 0 4px rgba(61, 143, 105, .12); }
+
+    .mensagem-acessivel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--verde);
+      color: #fff;
+      font: 700 .93rem "DM Sans", sans-serif;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    form button { justify-self: start; margin-top: 5px; }
+    #limpar-tarefas {
+      margin-top: 18px;
+      background: #8a3f3f;
+    }
+    #limpar-tarefas:hover { background: #713333; }
+    #limpar-tarefas:disabled { background: #a8b2ab; cursor: not-allowed; box-shadow: none; }
+    button:hover { background: var(--verde-escuro); box-shadow: 0 5px 14px rgba(38, 115, 90, .2); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid #9dd2b7; outline-offset: 3px; }
+
+    ul {
+      display: grid;
+      gap: 10px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 12px 12px 16px;
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      background: #fff;
+      color: #35453b;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      animation: surgir .2s ease-out both;
+    }
+
+    li button {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 12px;
+      background: #f1f6f2;
+      color: #4d6c59;
+      font-size: .82rem;
+    }
+
+    li button:hover { background: #e6f0e9; color: #275c43; box-shadow: none; }
+
+    @keyframes surgir {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 21px 20px; }
+      main { width: min(100% - 24px, 620px); margin-top: 42px; }
+      section { border-radius: 19px; }
+      form button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lista de tarefas</h1>
+  </header>
+
+  <main>
+    <section aria-labelledby="titulo-tarefas">
+      <h2 id="titulo-tarefas">Minhas tarefas</h2>
+      <article aria-labelledby="titulo-resumo-direct-lake">
+        <h3 id="titulo-resumo-direct-lake">Resumo: linhas em branco e chaves ausentes no Direct Lake</h3>
+        <p>O artigo da SQLBI explica que <code>VALUES</code> pode retornar uma linha em branco mesmo quando os relacionamentos estão íntegros; por isso, comparar <code>VALUES</code> com <code>DISTINCT</code> não é uma verificação confiável de qualidade. Chaves órfãs ou nulas no lado dos fatos são agrupadas nessa linha e continuam contabilizadas. A opção “Assume referential integrity” remove a linha extra de <code>VALUES</code> e dos segmentadores, mas não descarta registros sem correspondência. Já chaves duplicadas ou nulas no lado da dimensão podem permitir o enquadramento do modelo e causar erro quando uma consulta usa o relacionamento.</p>
+        <p>A recomendação é validar no lake, após cada carga, chaves sem correspondência ou nulas nos fatos e chaves duplicadas ou nulas nas dimensões. Quando apropriado, pode-se criar um membro “Unknown” na dimensão e redirecionar para ele as chaves inválidas, preservando os totais e evitando grupos em branco nos relatórios.</p>
+        <p>Fonte: <a href="https://www.sqlbi.com/articles/blank-rows-and-missing-keys-in-direct-lake/">SQLBI — Blank rows and missing keys in Direct Lake</a>.</p>
+      </article>
+
+      <form id="formulario-tarefa">
+        <label for="nova-tarefa">Nova tarefa</label>
+        <input type="text" id="nova-tarefa" name="tarefa" placeholder="Digite uma tarefa" required>
+        <button type="submit">Adicionar</button>
+      </form>
+
+      <p id="estado-tarefas" class="mensagem-acessivel" role="status" aria-live="polite"></p>
+      <ul id="lista-tarefas" aria-label="Lista de tarefas">
+        <!-- As tarefas adicionadas serão exibidas aqui. -->
+      </ul>
+      <button id="limpar-tarefas" type="button" aria-label="Limpar todas as tarefas" disabled>Limpar todas as tarefas</button>
+    </section>
+  </main>
+  <script>
+    const formulario = document.querySelector('#formulario-tarefa');
+    const campoTarefa = document.querySelector('#nova-tarefa');
+    const listaTarefas = document.querySelector('#lista-tarefas');
+    const estadoTarefas = document.querySelector('#estado-tarefas');
+    const botaoLimpar = document.querySelector('#limpar-tarefas');
+
+    const atualizarBotaoLimpar = () => {
+      botaoLimpar.disabled = listaTarefas.children.length === 0;
+    };
+
+    botaoLimpar.addEventListener('click', () => {
+      const quantidade = listaTarefas.children.length;
+      if (quantidade === 0) return;
+
+      listaTarefas.replaceChildren();
+      atualizarBotaoLimpar();
+      estadoTarefas.textContent = quantidade === 1
+        ? 'Todas as tarefas foram removidas. 1 tarefa limpa.'
+        : `Todas as tarefas foram removidas. ${quantidade} tarefas limpas.`;
+    });
+
+    formulario.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+
+      const descricao = campoTarefa.value.trim();
+      if (!descricao) {
+        campoTarefa.reportValidity();
+        return;
+      }
+
+      const item = document.createElement('li');
+      const texto = document.createElement('span');
+      const botaoRemover = document.createElement('button');
+
+      texto.textContent = descricao;
+      botaoRemover.type = 'button';
+      botaoRemover.textContent = 'Remover';
+      botaoRemover.setAttribute('aria-label', `Remover tarefa: ${descricao}`);
+      botaoRemover.addEventListener('click', () => {
+        item.remove();
+        atualizarBotaoLimpar();
+        estadoTarefas.textContent = `Tarefa removida: ${descricao}`;
+      });
+
+      item.append(texto, ' ', botaoRemover);
+      listaTarefas.append(item);
+      atualizarBotaoLimpar();
+      estadoTarefas.textContent = `Tarefa adicionada: ${descricao}`;
+      formulario.reset();
+      campoTarefa.focus();
+    });
+  </script>
+</body>
+</html>
+
