@@ -3,256 +3,335 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lista de tarefas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#11120f">
+  <title>Lista — Espaço de tarefas</title>
   <style>
     :root {
-      color-scheme: light;
-      font-family: "DM Sans", sans-serif;
-      color: #17251f;
-      background: #f4f7f2;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      --verde: #26735a;
-      --verde-escuro: #1e5e49;
-      --texto-suave: #718078;
-      --borda: #e5ebe5;
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #f1f1e9;
+      background: #11120f;
+      --fundo: #11120f;
+      --painel: #191b16;
+      --lima: #d1fa56;
+      --suave: #a9ada0;
+      --linha: #34372d;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      background:
-        radial-gradient(ellipse at 12% 5%, rgba(169, 211, 184, .3), transparent 34rem),
-        #f4f7f2;
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100vh; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--lima); outline-offset: 4px; }
+    .largura { width: min(100% - 96px, 1440px); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--linha); }
+    .barra { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .marca { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; font-size: 1.55rem; letter-spacing: -.07em; }
+    .simbolo { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--lima); color: var(--fundo); }
+    .simbolo svg { width: 21px; height: 21px; }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a { color: var(--suave); font-size: .88rem; text-decoration: none; }
+    nav a:hover, .fonte:hover { color: var(--lima); }
+    .atalho { border: 1px solid #535847; border-radius: 30px; padding: 11px 17px; color: #f1f1e9; }
+    .hero { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 460px; overflow: hidden; border-bottom: 1px solid var(--linha); }
+    .introducao { position: relative; z-index: 1; padding: 48px 0 54px; pointer-events: none; }
+    .etiqueta { display: flex; align-items: center; gap: 9px; color: var(--lima); font-size: .72rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+    .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--lima); box-shadow: 0 0 14px #b8ef4c80; }
+    h1 { font-size: clamp(3.2rem, 7.4vw, 8.2rem); line-height: .91; letter-spacing: -.085em; margin: 27px 0 24px; font-weight: 800; }
+    h1 span { color: var(--lima); }
+    .introducao p { max-width: 410px; margin: 0; color: var(--suave); line-height: 1.55; font-size: clamp(1rem, 1.5vw, 1.2rem); }
+    .arte { position: relative; align-self: stretch; min-height: 380px; isolation: isolate; }
+    .arte::before { content: ""; position: absolute; inset: 5% -8%; z-index: -1; background: radial-gradient(ellipse, #586a283b, transparent 66%); }
+    .arte::after { content: ""; position: absolute; inset: 12% 4%; z-index: -1; background-image: linear-gradient(#7e895021 1px, transparent 1px), linear-gradient(90deg, #7e895021 1px, transparent 1px); background-size: 36px 36px; mask-image: radial-gradient(ellipse, black 12%, transparent 72%); }
+    canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+    .legenda-arte { position: absolute; bottom: 18px; right: 0; color: var(--suave); font:  .66rem/1.3 monospace; letter-spacing: .14em; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .75fr); gap: 24px; padding-block: 36px 64px; align-items: start; }
+    .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: 20px; padding: clamp(22px, 3vw, 38px); }
+    .cabecalho-painel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.7rem); letter-spacing: -.065em; line-height: 1.1; }
+    .contador { font: 700 .8rem/1 monospace; color: var(--lima); border: 1px solid #536235; border-radius: 30px; padding: 9px 12px; white-space: nowrap; }
+    form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+    label { grid-column: 1 / -1; color: var(--suave); font-size: .86rem; font-weight: 700; }
+    input { width: 100%; min-height: 48px; border: 1px solid #484c3f; border-radius: 10px; padding: 0 14px; background: #11120f; color: #f1f1e9; }
+    input::placeholder { color: #979b8e; }
+    button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--lima); color: #15180e; font-weight: 700; cursor: pointer; }
+    button:hover { background: #e2ff8a; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    ul { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--linha); border-radius: 10px; overflow-wrap: anywhere; }
+    li span { min-width: 0; }
+    li button, #limpar-tarefas { background: transparent; color: var(--suave); border: 1px solid #484c3f; }
+    li button { min-height: 36px; padding: 0 10px; flex-shrink: 0; font-size: .8rem; }
+    li button:hover, #limpar-tarefas:not(:disabled):hover { color: #f1f1e9; background: #303329; }
+    #limpar-tarefas { margin-top: 16px; font-size: .83rem; min-height: 38px; }
+    .vazio { color: var(--suave); margin: 20px 0 0; border: 1px dashed #464a3c; border-radius: 10px; padding: 18px; font-size: .95rem; }
+    .referencia h2 { font-size: clamp(1.4rem, 2vw, 2rem); margin: 12px 0; }
+    .referencia p { color: var(--suave); font-size: .93rem; line-height: 1.6; }
+    details { border-top: 1px solid var(--linha); padding-top: 14px; margin-top: 18px; }
+    summary { cursor: pointer; color: var(--lima); font-size: .9rem; font-weight: 700; }
+    .fonte { color: var(--lima); overflow-wrap: anywhere; }
+    footer { border-top: 1px solid var(--linha); color: var(--suave); font-size: .8rem; padding-block: 20px; }
+    .somente-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    [hidden] { display: none !important; }
+    @media (min-width: 1500px) {
+      .hero { min-height: 540px; }
     }
-
-    header {
-      padding: 26px max(24px, calc((100% - 760px) / 2));
-      border-bottom: 1px solid rgba(216, 226, 218, .8);
-      background: rgba(255, 255, 255, .68);
+    @media (max-width: 850px) {
+      .largura { width: min(100% - 48px, 1440px); }
+      .workspace { grid-template-columns: 1fr; }
+      .hero { min-height: 370px; }
+      .arte { min-height: 320px; }
     }
-
-    header h1 {
-      margin: 0;
-      color: var(--verde);
-      font: 800 1.08rem/1.3 "Manrope", sans-serif;
-      letter-spacing: -.035em;
+    @media (max-width: 620px) {
+      .largura { width: calc(100% - 32px); }
+      .barra { min-height: 64px; }
+      nav { gap: 10px; }
+      nav a:not(.atalho) { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .introducao { padding: 34px 0 0; }
+      h1 { font-size: clamp(3.3rem, 14vw, 5.3rem); margin: 20px 0 16px; }
+      .arte { min-height: 260px; }
+      .workspace { padding-block: 20px 36px; gap: 14px; }
+      form { grid-template-columns: 1fr; }
+      .painel { border-radius: 15px; }
     }
-
-    main {
-      width: min(100% - 32px, 620px);
-      margin: clamp(48px, 10vh, 100px) auto 80px;
-    }
-
-    section {
-      padding: clamp(24px, 5vw, 42px);
-      border: 1px solid rgba(223, 231, 224, .9);
-      border-radius: 24px;
-      background: rgba(255, 255, 255, .94);
-      box-shadow: 0 22px 60px rgba(39, 69, 51, .08), 0 2px 8px rgba(39, 69, 51, .03);
-    }
-
-    h2 {
-      margin: 0 0 28px;
-      font: 800 clamp(1.65rem, 4vw, 2.1rem)/1.15 "Manrope", sans-serif;
-      letter-spacing: -.06em;
-    }
-
-    form { display: grid; gap: 10px; }
-
-    label {
-      color: #4d5e54;
-      font-size: .86rem;
-      font-weight: 600;
-    }
-
-    input {
-      width: 100%;
-      min-height: 52px;
-      padding: 0 16px;
-      border: 1px solid #dce5de;
-      border-radius: 12px;
-      outline: none;
-      background: #fbfcfb;
-      color: #17251f;
-      font: inherit;
-      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
-    }
-
-    input::placeholder { color: #a0aaa3; }
-    input:focus { border-color: #65a487; background: #fff; box-shadow: 0 0 0 4px rgba(61, 143, 105, .12); }
-
-    .mensagem-acessivel {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    button {
-      min-height: 46px;
-      padding: 0 19px;
-      border: 0;
-      border-radius: 11px;
-      background: var(--verde);
-      color: #fff;
-      font: 700 .93rem "DM Sans", sans-serif;
-      cursor: pointer;
-      transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
-    }
-
-    form button { justify-self: start; margin-top: 5px; }
-    #limpar-tarefas {
-      margin-top: 18px;
-      background: #8a3f3f;
-    }
-    #limpar-tarefas:hover { background: #713333; }
-    #limpar-tarefas:disabled { background: #a8b2ab; cursor: not-allowed; box-shadow: none; }
-    button:hover { background: var(--verde-escuro); box-shadow: 0 5px 14px rgba(38, 115, 90, .2); }
-    button:active { transform: translateY(1px); }
-    button:focus-visible { outline: 3px solid #9dd2b7; outline-offset: 3px; }
-
-    ul {
-      display: grid;
-      gap: 10px;
-      margin: 28px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 12px 12px 16px;
-      border: 1px solid var(--borda);
-      border-radius: 13px;
-      background: #fff;
-      color: #35453b;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-      animation: surgir .2s ease-out both;
-    }
-
-    li button {
-      flex: 0 0 auto;
-      min-height: 36px;
-      padding: 0 12px;
-      background: #f1f6f2;
-      color: #4d6c59;
-      font-size: .82rem;
-    }
-
-    li button:hover { background: #e6f0e9; color: #275c43; box-shadow: none; }
-
-    @keyframes surgir {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 480px) {
-      header { padding: 21px 20px; }
-      main { width: min(100% - 24px, 620px); margin-top: 42px; }
-      section { border-radius: 19px; }
-      form button { width: 100%; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      html { scroll-behavior: auto; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Lista de tarefas</h1>
+    <div class="barra largura">
+      <a class="marca" href="#inicio" aria-label="Lista, voltar ao início">
+        <span class="simbolo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 5 5L20 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Lista
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#referencia">Referência</a>
+        <a class="atalho" href="#tarefas">Minhas tarefas <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
   </header>
-
-  <main>
-    <section aria-labelledby="titulo-tarefas">
-      <h2 id="titulo-tarefas">Minhas tarefas</h2>
-      <article aria-labelledby="titulo-resumo-direct-lake">
-        <h3 id="titulo-resumo-direct-lake">Resumo: linhas em branco e chaves ausentes no Direct Lake</h3>
-        <p>O artigo da SQLBI explica que <code>VALUES</code> pode retornar uma linha em branco mesmo quando os relacionamentos estão íntegros; por isso, comparar <code>VALUES</code> com <code>DISTINCT</code> não é uma verificação confiável de qualidade. Chaves órfãs ou nulas no lado dos fatos são agrupadas nessa linha e continuam contabilizadas. A opção “Assume referential integrity” remove a linha extra de <code>VALUES</code> e dos segmentadores, mas não descarta registros sem correspondência. Já chaves duplicadas ou nulas no lado da dimensão podem permitir o enquadramento do modelo e causar erro quando uma consulta usa o relacionamento.</p>
-        <p>A recomendação é validar no lake, após cada carga, chaves sem correspondência ou nulas nos fatos e chaves duplicadas ou nulas nas dimensões. Quando apropriado, pode-se criar um membro “Unknown” na dimensão e redirecionar para ele as chaves inválidas, preservando os totais e evitando grupos em branco nos relatórios.</p>
-        <p>Fonte: <a href="https://www.sqlbi.com/articles/blank-rows-and-missing-keys-in-direct-lake/">SQLBI — Blank rows and missing keys in Direct Lake</a>.</p>
-      </article>
-
-      <form id="formulario-tarefa">
-        <label for="nova-tarefa">Nova tarefa</label>
-        <input type="text" id="nova-tarefa" name="tarefa" placeholder="Digite uma tarefa" required>
-        <button type="submit">Adicionar</button>
-      </form>
-
-      <p id="estado-tarefas" class="mensagem-acessivel" role="status" aria-live="polite"></p>
-      <ul id="lista-tarefas" aria-label="Lista de tarefas">
-        <!-- As tarefas adicionadas serão exibidas aqui. -->
-      </ul>
-      <button id="limpar-tarefas" type="button" aria-label="Limpar todas as tarefas" disabled>Limpar todas as tarefas</button>
+  <main id="inicio" class="largura">
+    <section class="hero" aria-labelledby="titulo-principal">
+      <div class="introducao">
+        <div class="etiqueta"><span class="ponto" aria-hidden="true"></span> Espaço de tarefas</div>
+        <h1 id="titulo-principal">Organize o<br>que <span>importa.</span></h1>
+        <p>Um espaço simples para registrar suas tarefas e manter o foco no próximo passo.</p>
+      </div>
+      <div class="arte" aria-hidden="true">
+        <canvas id="escultura"></canvas>
+        <span class="legenda-arte">FORMA 01 / LISTA</span>
+      </div>
     </section>
+    <div class="workspace">
+      <section id="tarefas" class="painel" aria-labelledby="titulo-tarefas">
+        <div class="cabecalho-painel">
+          <h2 id="titulo-tarefas">Minhas tarefas</h2>
+          <span id="contador" class="contador">0 tarefas</span>
+        </div>
+        <form id="formulario-tarefa">
+          <label for="nova-tarefa">Nova tarefa</label>
+          <input type="text" id="nova-tarefa" name="tarefa" placeholder="Digite uma tarefa" required>
+          <button type="submit" aria-label="Adicionar tarefa">Adicionar <span aria-hidden="true">＋</span></button>
+        </form>
+        <p id="estado-tarefas" class="somente-leitor" role="status" aria-live="polite"></p>
+        <p id="lista-vazia" class="vazio">Você ainda não tem tarefas. Adicione a primeira acima.</p>
+        <ul id="lista-tarefas" aria-label="Lista de tarefas"></ul>
+        <button id="limpar-tarefas" type="button" aria-label="Limpar todas as tarefas" disabled>Limpar todas as tarefas</button>
+      </section>
+      <aside id="referencia" class="painel referencia" aria-labelledby="titulo-referencia">
+        <div class="etiqueta">Referência</div>
+        <h2 id="titulo-referencia">Direct Lake</h2>
+        <p>Linhas em branco e chaves ausentes nos relacionamentos.</p>
+        <details>
+          <summary>Ler resumo</summary>
+          <p>O artigo da SQLBI explica que <code>VALUES</code> pode retornar uma linha em branco mesmo quando os relacionamentos estão íntegros; por isso, comparar <code>VALUES</code> com <code>DISTINCT</code> não é uma verificação confiável de qualidade. Chaves órfãs ou nulas no lado dos fatos são agrupadas nessa linha e continuam contabilizadas. A opção “Assume referential integrity” remove a linha extra de <code>VALUES</code> e dos segmentadores, mas não descarta registros sem correspondência. Já chaves duplicadas ou nulas no lado da dimensão podem permitir o enquadramento do modelo e causar erro quando uma consulta usa o relacionamento.</p>
+          <p>A recomendação é validar no lake, após cada carga, chaves sem correspondência ou nulas nos fatos e chaves duplicadas ou nulas nas dimensões. Quando apropriado, pode-se criar um membro “Unknown” na dimensão e redirecionar para ele as chaves inválidas, preservando os totais e evitando grupos em branco nos relatórios.</p>
+          <a class="fonte" href="https://www.sqlbi.com/articles/blank-rows-and-missing-keys-in-direct-lake/">Artigo da SQLBI ↗</a>
+        </details>
+      </aside>
+    </div>
   </main>
+  <footer><div class="largura">Lista · Espaço de tarefas</div></footer>
   <script>
     const formulario = document.querySelector('#formulario-tarefa');
     const campoTarefa = document.querySelector('#nova-tarefa');
     const listaTarefas = document.querySelector('#lista-tarefas');
     const estadoTarefas = document.querySelector('#estado-tarefas');
     const botaoLimpar = document.querySelector('#limpar-tarefas');
+    const contador = document.querySelector('#contador');
+    const listaVazia = document.querySelector('#lista-vazia');
 
-    const atualizarBotaoLimpar = () => {
-      botaoLimpar.disabled = listaTarefas.children.length === 0;
+    const atualizarLista = () => {
+      const quantidade = listaTarefas.children.length;
+      botaoLimpar.disabled = quantidade === 0;
+      listaVazia.hidden = quantidade > 0;
+      contador.textContent = quantidade === 1 ? '1 tarefa' : `${quantidade} tarefas`;
     };
 
     botaoLimpar.addEventListener('click', () => {
       const quantidade = listaTarefas.children.length;
-      if (quantidade === 0) return;
-
+      if (!quantidade) return;
       listaTarefas.replaceChildren();
-      atualizarBotaoLimpar();
+      atualizarLista();
       estadoTarefas.textContent = quantidade === 1
         ? 'Todas as tarefas foram removidas. 1 tarefa limpa.'
         : `Todas as tarefas foram removidas. ${quantidade} tarefas limpas.`;
+      campoTarefa.focus();
     });
 
+    campoTarefa.addEventListener('input', () => campoTarefa.setCustomValidity(''));
     formulario.addEventListener('submit', (evento) => {
       evento.preventDefault();
-
       const descricao = campoTarefa.value.trim();
       if (!descricao) {
+        campoTarefa.setCustomValidity('Digite uma tarefa.');
         campoTarefa.reportValidity();
         return;
       }
-
       const item = document.createElement('li');
       const texto = document.createElement('span');
       const botaoRemover = document.createElement('button');
-
       texto.textContent = descricao;
       botaoRemover.type = 'button';
       botaoRemover.textContent = 'Remover';
       botaoRemover.setAttribute('aria-label', `Remover tarefa: ${descricao}`);
       botaoRemover.addEventListener('click', () => {
         item.remove();
-        atualizarBotaoLimpar();
+        atualizarLista();
         estadoTarefas.textContent = `Tarefa removida: ${descricao}`;
+        campoTarefa.focus();
       });
-
-      item.append(texto, ' ', botaoRemover);
+      item.append(texto, botaoRemover);
       listaTarefas.append(item);
-      atualizarBotaoLimpar();
+      atualizarLista();
       estadoTarefas.textContent = `Tarefa adicionada: ${descricao}`;
       formulario.reset();
       campoTarefa.focus();
     });
+
+    // A escultura é desenhada localmente em uma superfície tridimensional.
+    const tela = document.querySelector('#escultura');
+    const contexto = tela.getContext('2d');
+    const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let largura = 0, altura = 0, quadro = 0, ultimoDesenho = 0;
+    let alvoX = 0, alvoY = 0, giroX = 0, giroY = 0;
+    const pi = Math.PI;
+    const somar = (a, b) => a.map((v, i) => v + b[i]);
+    const multiplicar = (a, k) => a.map(v => v * k);
+    const subtrair = (a, b) => a.map((v, i) => v - b[i]);
+    const normalizar = a => multiplicar(a, 1 / Math.hypot(...a));
+    const cruzar = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const produto = (a, b) => a.reduce((s, v, i) => s + v*b[i], 0);
+    const centro = t => {
+      const r = 1.65 + .62 * Math.cos(3*t);
+      return [r*Math.cos(2*t), r*Math.sin(2*t), .62*Math.sin(3*t)];
+    };
+    const aneis = [];
+    const passos = 160, lados = 28;
+    for (let i = 0; i < passos; i++) {
+      const t = i / passos * 2*pi;
+      const tangente = normalizar(subtrair(centro(t+.001), centro(t-.001)));
+      const u = normalizar(cruzar(tangente, [0, 0, 1]));
+      const v = normalizar(cruzar(tangente, u));
+      const anel = [];
+      for (let j = 0; j < lados; j++) {
+        const a = j/lados * 2*pi;
+        const normal = somar(multiplicar(u, Math.cos(a)), multiplicar(v, Math.sin(a)));
+        anel.push({ ponto: somar(centro(t), multiplicar(normal, .34)), normal });
+      }
+      aneis.push(anel);
+    }
+    const girar = (p, x, y) => {
+      const [a,b,c] = p;
+      const d = b*Math.cos(x)-c*Math.sin(x), e = b*Math.sin(x)+c*Math.cos(x);
+      return [a*Math.cos(y)+e*Math.sin(y), d, -a*Math.sin(y)+e*Math.cos(y)];
+    };
+    const desenhar = () => {
+      if (!contexto || !largura || !altura) return;
+      contexto.clearRect(0, 0, largura, altura);
+      const escala = Math.min(largura / 5.7, altura / 5.5);
+      const pontos = aneis.map(anel => anel.map(p => ({
+        ponto: girar(p.ponto, .82 + giroX, -.32 + giroY),
+        normal: girar(p.normal, .82 + giroX, -.32 + giroY)
+      })));
+      const projetar = p => {
+        const perspectiva = 8 / (8 - p[2]);
+        return [largura/2 + p[0]*escala*perspectiva, altura/2 - p[1]*escala*perspectiva];
+      };
+      const faces = [];
+      for (let i = 0; i < passos; i++) for (let j = 0; j < lados; j++) {
+        const seguinte = (i+1)%passos, lado = (j+1)%lados;
+        const vertices = [pontos[i][j], pontos[seguinte][j], pontos[seguinte][lado], pontos[i][lado]];
+        const normal = normalizar(vertices.map(v => v.normal).reduce(somar, [0,0,0]));
+        const posicao = multiplicar(vertices.map(v => v.ponto).reduce(somar, [0,0,0]), .25);
+        if (produto(normal, subtrair([0,0,8], posicao)) <= 0) continue;
+        const luz = normalizar([-.45, .7, 1]);
+        const difusa = Math.max(0, produto(normal, luz));
+        const reflexo = Math.pow(Math.max(0, produto(normal, normalizar([-.24,.38,1]))), 24);
+        const brilho = .23 + .73*difusa;
+        const cor = [174*brilho+100*reflexo, 221*brilho+65*reflexo, 52*brilho+115*reflexo].map(c => Math.min(255, Math.round(c)));
+        faces.push({ vertices: vertices.map(v => projetar(v.ponto)), z: posicao[2], cor });
+      }
+      faces.sort((a,b) => a.z-b.z);
+      for (const face of faces) {
+        contexto.beginPath();
+        face.vertices.forEach(([x,y], i) => i ? contexto.lineTo(x,y) : contexto.moveTo(x,y));
+        contexto.closePath();
+        contexto.fillStyle = `rgb(${face.cor.join(',')})`;
+        contexto.strokeStyle = contexto.fillStyle;
+        contexto.lineWidth = .6;
+        contexto.fill();
+        contexto.stroke();
+      }
+    };
+    const redimensionar = () => {
+      const area = tela.getBoundingClientRect();
+      largura = area.width;
+      altura = area.height;
+      const densidade = Math.min(window.devicePixelRatio || 1, 2);
+      tela.width = Math.round(largura * densidade);
+      tela.height = Math.round(altura * densidade);
+      if (contexto) contexto.setTransform(densidade, 0, 0, densidade, 0, 0);
+      desenhar();
+    };
+    const animar = tempo => {
+      if (movimentoReduzido.matches || document.hidden) { quadro = 0; return; }
+      if (tempo - ultimoDesenho > 65) {
+        giroX += (alvoX - giroX) * .08;
+        giroY += (alvoY + Math.sin(tempo*.00045)*.12 - giroY) * .08;
+        desenhar();
+        ultimoDesenho = tempo;
+      }
+      quadro = requestAnimationFrame(animar);
+    };
+    const iniciar = () => {
+      if (!quadro && !movimentoReduzido.matches && !document.hidden) quadro = requestAnimationFrame(animar);
+      if (movimentoReduzido.matches) {
+        cancelAnimationFrame(quadro);
+        quadro = 0;
+        giroX = giroY = 0;
+        desenhar();
+      }
+    };
+    tela.parentElement.addEventListener('pointermove', evento => {
+      if (movimentoReduzido.matches) return;
+      const area = tela.getBoundingClientRect();
+      alvoX = (evento.clientY - area.top - area.height/2) / area.height * .65;
+      alvoY = (evento.clientX - area.left - area.width/2) / area.width * .85;
+    });
+    tela.parentElement.addEventListener('pointerleave', () => { alvoX = alvoY = 0; });
+    new ResizeObserver(redimensionar).observe(tela.parentElement);
+    movimentoReduzido.addEventListener('change', iniciar);
+    document.addEventListener('visibilitychange', iniciar);
+    redimensionar();
+    iniciar();
+    atualizarLista();
   </script>
 </body>
 </html>
